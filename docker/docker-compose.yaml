@@ -22,8 +22,6 @@ services:
   airflow-webserver:
     <<: *airflow-common
     command: webserver
-    ports:
-      - "${AIRFLOW_WEBSERVER_PORT:-8080}:8080"
     healthcheck:
       test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
       interval: 60s
@@ -96,14 +94,29 @@ services:
     volumes:
       - ../web/opencve/conf/.env:/app/opencve/web/opencve/conf/.env:ro
       - ../web/opencve/conf/settings.py:/app/opencve/web/opencve/conf/settings.py:ro
+      - ../web/users/adapters.py:/app/opencve/web/users/adapters.py:ro
       - repositories:/app/repositories/:ro
       - staticfiles:/app/static/
     restart: on-failure
 
   nginx:
     image: nginx:bookworm
-    ports:
-       - "${OPENCVE_PORT:-80}:80"
+    networks:
+      - default
+      - openwebui_default
+    labels:
+      - "traefik.enable=true"
+      # HTTP to HTTPS redirect
+      - "traefik.http.routers.opencve-http.rule=Host(`cve.tumee.com`)"
+      - "traefik.http.routers.opencve-http.entrypoints=web"
+      - "traefik.http.routers.opencve-http.middlewares=opencve-redirect"
+      - "traefik.http.middlewares.opencve-redirect.redirectscheme.scheme=https"
+      - "traefik.http.middlewares.opencve-redirect.redirectscheme.permanent=true"
+      # HTTPS
+      - "traefik.http.routers.opencve.rule=Host(`cve.tumee.com`)"
+      - "traefik.http.routers.opencve.entrypoints=websecure"
+      - "traefik.http.routers.opencve.tls.certresolver=mydnschallenge"
+      - "traefik.http.services.opencve.loadbalancer.server.port=80"
     volumes:
       - ./conf/opencve.conf.template:/etc/nginx/templates/opencve.conf.template:ro
       - ./conf/default.conf.template:/etc/nginx/templates/default.conf.template:ro
@@ -140,3 +153,7 @@ volumes:
     postgres-db:
     staticfiles:
     repositories:
+
+networks:
+  openwebui_default:
+    external: true

@@ -66,4 +66,4 @@ SOCIALACCOUNT_PROVIDERS = {
 # Only allow specific domains (e.g., your organization's domains)
 ACCOUNT_ADAPTER = 'users.adapters.RestrictEmailAdapter'
 SOCIALACCOUNT_ADAPTER = 'users.adapters.RestrictEmailSocialAdapter'
-ALLOWED_EMAIL_DOMAINS = ['tumee.com', 'cfbotszone.com', 'cloudflare.com']
+ALLOWED_EMAIL_DOMAINS = ['tumee.com', 'cloudflare.com']

@@ -106,16 +106,26 @@ services:
       - openwebui_default
     labels:
       - "traefik.enable=true"
-      # HTTP to HTTPS redirect
-      - "traefik.http.routers.opencve-http.rule=Host(`cve.tumee.com`)"
-      - "traefik.http.routers.opencve-http.entrypoints=web"
-      - "traefik.http.routers.opencve-http.middlewares=opencve-redirect"
+      # HTTP to HTTPS redirect for cve.tumee.com
+      # - "traefik.http.routers.opencve-http.rule=Host(`cve.tumee.com`)"
+      # - "traefik.http.routers.opencve-http.entrypoints=web"
+      # - "traefik.http.routers.opencve-http.middlewares=opencve-redirect"
+      # - "traefik.http.middlewares.opencve-redirect.redirectscheme.scheme=https"
+      # - "traefik.http.middlewares.opencve-redirect.redirectscheme.permanent=true"
+      # HTTP to HTTPS redirect for opencve.cfbotszone.com
+      - "traefik.http.routers.opencve-cf-http.rule=Host(`opencve.cfbotszone.com`)"
+      - "traefik.http.routers.opencve-cf-http.entrypoints=web"
+      - "traefik.http.routers.opencve-cf-http.middlewares=opencve-redirect"
       - "traefik.http.middlewares.opencve-redirect.redirectscheme.scheme=https"
       - "traefik.http.middlewares.opencve-redirect.redirectscheme.permanent=true"
       # HTTPS
-      - "traefik.http.routers.opencve.rule=Host(`cve.tumee.com`)"
-      - "traefik.http.routers.opencve.entrypoints=websecure"
-      - "traefik.http.routers.opencve.tls.certresolver=mydnschallenge"
+      # - "traefik.http.routers.opencve.rule=Host(`cve.tumee.com`)"
+      # - "traefik.http.routers.opencve.entrypoints=websecure"
+      # - "traefik.http.routers.opencve.tls.certresolver=mydnschallenge"
+      # HTTPS for opencve.cfbotszone.com (self-signed cert for Cloudflare Full mode)
+      - "traefik.http.routers.opencve-cf.rule=Host(`opencve.cfbotszone.com`)"
+      - "traefik.http.routers.opencve-cf.entrypoints=websecure"
+      - "traefik.http.routers.opencve-cf.tls=true"
       - "traefik.http.services.opencve.loadbalancer.server.port=80"
     volumes:
       - ./conf/opencve.conf.template:/etc/nginx/templates/opencve.conf.template:ro

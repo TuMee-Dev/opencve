@@ -18,7 +18,7 @@ DEFAULT_FROM_EMAIL = f"OpenCVE <{env.str('EMAIL_HOST_USER')}>"
 
 # Allow access from your domain
 ALLOWED_HOSTS = [
-    'cve.tumee.com',
+    'opencve.cfbotszone.com',
     'localhost',
     '127.0.0.1',
     'webserver',  # Container name
@@ -26,7 +26,7 @@ ALLOWED_HOSTS = [
 
 # CSRF Settings for reverse proxy
 CSRF_TRUSTED_ORIGINS = [
-    'https://cve.tumee.com',
+    'https://opencve.cfbotszone.com',
 ]
 
 # If behind reverse proxy

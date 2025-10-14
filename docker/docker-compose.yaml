@@ -103,7 +103,7 @@ services:
     image: nginx:bookworm
     networks:
       - default
-      - openwebui_default
+      - traefik_default
     labels:
       - "traefik.enable=true"
       # HTTP to HTTPS redirect for cve.tumee.com
@@ -165,5 +165,5 @@ volumes:
     repositories:
 
 networks:
-  openwebui_default:
+  traefik_default:
     external: true

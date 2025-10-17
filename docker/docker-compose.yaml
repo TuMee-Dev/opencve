@@ -28,7 +28,7 @@ services:
       timeout: 30s
       retries: 5
       start_period: 30s
-    restart: on-failure
+    restart: always
     depends_on:
       airflow-init:
         condition: service_completed_successfully
@@ -42,7 +42,7 @@ services:
       timeout: 30s
       retries: 5
       start_period: 30s
-    restart: on-failure
+    restart: always
     depends_on:
       airflow-init:
         condition: service_completed_successfully
@@ -62,7 +62,7 @@ services:
       # Required to handle warm shutdown of the celery workers properly
       # See https://airflow.apache.org/docs/docker-stack/entrypoint.html#signal-propagation
       DUMB_INIT_SETSID: "0"
-    restart: on-failure
+    restart: always
     depends_on:
       airflow-init:
         condition: service_completed_successfully
@@ -97,7 +97,13 @@ services:
       - ../web/users/adapters.py:/app/opencve/web/users/adapters.py:ro
       - repositories:/app/repositories/:ro
       - staticfiles:/app/static/
-    restart: on-failure
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import socket; s=socket.socket(); s.connect(('localhost', 8000)); s.close()\""]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    restart: always
 
   nginx:
     image: nginx:bookworm
@@ -131,7 +137,13 @@ services:
       - ./conf/opencve.conf.template:/etc/nginx/templates/opencve.conf.template:ro
       - ./conf/default.conf.template:/etc/nginx/templates/default.conf.template:ro
       - staticfiles:/var/www/opencve/static/:ro
-    restart: on-failure
+    healthcheck:
+      test: ["CMD-SHELL", "test -f /var/run/nginx.pid && kill -0 $(cat /var/run/nginx.pid) 2>/dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: always
 
   redis:
     image: redis/redis-stack:latest
@@ -140,7 +152,7 @@ services:
        interval: 10s
        retries: 5
        start_period: 5s
-    restart: on-failure
+    restart: always
 
   postgres:
     image: postgres:${POSTGRES_VERSION:-15}
@@ -149,7 +161,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-opencve}
       POSTGRES_DB: opencve
       PGDATA: /var/lib/postgreqsql/data
-    restart: on-failure
+    restart: always
     healthcheck:
       test: ["CMD", "pg_isready", "-U", "$POSTGRES_USER"]
       interval: 10s

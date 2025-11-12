@@ -126,12 +126,10 @@ services:
       - "traefik.http.middlewares.opencve-redirect.redirectscheme.permanent=true"
       # HTTPS
       # - "traefik.http.routers.opencve.rule=Host(`cve.tumee.com`)"
-      # - "traefik.http.routers.opencve.entrypoints=websecure"
-      # - "traefik.http.routers.opencve.tls.certresolver=mydnschallenge"
+      # - "traefik.http.routers.opencve.entrypoints=web"
       # HTTPS for opencve.cfbotszone.com (self-signed cert for Cloudflare Full mode)
       - "traefik.http.routers.opencve-cf.rule=Host(`opencve.cfbotszone.com`)"
-      - "traefik.http.routers.opencve-cf.entrypoints=websecure"
-      - "traefik.http.routers.opencve-cf.tls=true"
+      - "traefik.http.routers.opencve-cf.entrypoints=web"
       - "traefik.http.services.opencve.loadbalancer.server.port=80"
     volumes:
       - ./conf/opencve.conf.template:/etc/nginx/templates/opencve.conf.template:ro
